@@ -5,6 +5,7 @@ import { redisClient } from "../helper/redis";
 import  bcript from "bcryptjs"
 import jwt from "jsonwebtoken"
 import { OAuth2Client } from "google-auth-library";
+import Order from "../model/OrderModel";
 
 
  export const CreateUserbyEmail = async(req:Request,res:Response,next:NextFunction)=>{
@@ -280,6 +281,7 @@ try {
 
   const user = req.user
 
+
   return res.status(200).json({
     success:true,
     user
@@ -289,6 +291,38 @@ try {
   next(error)
 }
 }
+
+
+export const getUserData= async(req:IRequest,res:Response,next:NextFunction)=>{
+  try {
+ const user = req.user
+
+
+ const orders = await Order.find({user:user._id}).populate("address")
+      .populate({
+        path: "items.product",
+        select: "title thumbnail price slug",
+      })
+      .sort({ createdAt: -1 });
+
+ 
+
+
+       return res.status(200).json({
+      success: true,
+    
+        
+        orders,
+        totalOrders: orders.length,
+    
+    });
+
+    
+  } catch (error) {
+    next(error)
+  }
+}
+
 
 
 

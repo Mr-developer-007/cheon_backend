@@ -508,7 +508,7 @@ export const searchProduct = async(req: Request,
         { shortDescription: { $regex: search, $options: "i" } },
       ],
     }).select(
-        "title thumbnail shortDescription"
+        "title thumbnail shortDescription slug"
       ).limit(20)
       .lean();
 
